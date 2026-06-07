@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DripTimer Pro - プロフェッショナル・コーヒー抽出タイマー</title>
+  <meta name="description" content="豆の量、湯温、抽出比率を設定し、蒸らしから落ちきりまでの各ステップを自動進行する、バリスタ向けプロフェッショナル抽出レシピタイマーツール。">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+
+  <!-- グローバルヘッダー -->
+  <header class="global-header" id="main-header">
+    <div class="brand">
+      <a href="#" class="brand-logo" id="logo-link">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28">
+          <path d="M2 21h18v-2H2v2zM20 8h-2V5h2v3zm2-5H2v14h16l4-4V3zm-4 7h-2v3h2v-3zm0-5H4v10h14V5z" />
+        </svg>
+        <span>DripTimer Pro</span>
+      </a>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline btn-icon-only" id="btn-open-settings" aria-label="設定を開く">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+          <path
+            d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- メインレイアウト -->
+  <main class="main-layout" id="main-content">
+
+    <!-- 左カラム: レシピ設計 & 設定 -->
+    <section class="column-config" aria-label="レシピ設計">
+
+      <!-- レシピ基本情報 -->
+      <div class="card" id="card-recipe-basics">
+        <h2 class="card-title">レシピ基本設定</h2>
+
+        <div class="form-row">
+          <div class="form-group">
+            <input type="number" id="input-beans" class="input-floating" placeholder=" " value="15" min="1" max="100"
+              step="0.1" required>
+            <label for="input-beans" class="label-floating">コーヒー豆の量 (g)</label>
+          </div>
+
+          <div class="form-group">
+            <input type="number" id="input-temp" class="input-floating" placeholder=" " value="92" min="50" max="100"
+              step="1" required>
+            <label for="input-temp" class="label-floating">お湯の温度 (℃)</label>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <input type="number" id="input-ratio" class="input-floating" placeholder=" " value="15" min="5" max="30"
+              step="0.1" required>
+            <label for="input-ratio" class="label-floating">抽出比率 (1 : X)</label>
+          </div>
+
+          <div class="form-group">
+            <input type="number" id="input-water-total" class="input-floating" placeholder=" " value="225" readonly>
+            <label for="input-water-total" class="label-floating">目標総湯量 (g)</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- レシピプリセット -->
+      <div class="card" id="card-presets">
+        <h2 class="card-title">抽出プリセット</h2>
+        <div class="recipe-presets" id="presets-container">
+          <!-- JSでプリセットチップを描画 -->
+        </div>
+      </div>
+
+      <!-- ステップ設定リスト -->
+      <div class="card" id="card-step-config">
+        <h2 class="card-title">
+          <span>ステップフロー編集</span>
+          <button class="btn btn-outline btn-icon-only" id="btn-add-step" title="ステップを追加"
+            style="width: 28px; height: 28px;">+</button>
+        </h2>
+
+        <div class="step-list" id="step-config-list">
+          <!-- JSでステップ項目を描画 -->
+        </div>
+
+        <div class="flex-row-space" style="margin-top: var(--space-2);">
+          <span class="text-soft" style="font-size: 1.3rem;">各ステップ名、時間、累積注水量を設定</span>
+          <button class="btn btn-outline" id="btn-reset-steps">初期状態に戻す</button>
+        </div>
+      </div>
+
+      <!-- レシピの保存 -->
+      <div class="card" id="card-save-recipe">
+        <h2 class="card-title">マイレシピ</h2>
+
+        <div class="recipe-list-container" id="saved-recipes-list">
+          <!-- JSで保存されたレシピを描画 -->
+        </div>
+
+        <div class="recipe-save-form">
+          <div class="form-group" style="flex: 1; margin-bottom: 0;">
+            <input type="text" id="input-recipe-name" class="input-floating" placeholder=" ">
+            <label for="input-recipe-name" class="label-floating">レシピ名を入力</label>
+          </div>
+          <button class="btn btn-primary" id="btn-save-recipe">保存</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 右カラム: タイマー & グラフ -->
+    <section class="column-monitor" aria-label="抽出モニター">
+
+      <!-- 音声ガイド用のアクティベーション警告バナー（自動再生制限の回避用） -->
+      <div class="audio-init-banner" id="audio-init-banner">
+        <div class="audio-init-text">
+          <strong>🔊 音声ガイド＆シグナル音を有効にしますか？</strong>
+          ブラウザの再生制限を解除するために、開始前にこちらをタップしてください。
+        </div>
+        <button class="btn btn-primary" id="btn-init-audio">有効化</button>
+      </div>
+
+      <!-- メインタイマーHUD -->
+      <div class="timer-panel" id="main-timer-panel">
+
+        <div class="timer-step-name" id="display-step-name">タイマー待機中</div>
+
+        <div class="timer-hud" id="timer-hud-circle">
+          <div class="timer-step-time" id="display-step-time">00</div>
+          <div class="timer-total-time">TOTAL <span id="display-total-time">0:00</span></div>
+          <div class="timer-step-indicator" id="display-step-index">STEP 0 / 0</div>
+        </div>
+
+        <div class="timer-controls">
+          <button class="btn btn-white-outline btn-icon-only" id="btn-timer-prev" title="前のステップへ" aria-label="前のステップへ">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+            </svg>
+          </button>
+
+          <button class="btn btn-white" id="btn-timer-start" style="padding: 1.2rem var(--space-5); min-width: 140px;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"
+              id="timer-start-icon">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <span id="timer-start-text">スタート</span>
+          </button>
+
+          <button class="btn btn-white-outline" id="btn-timer-reset">
+            リセット
+          </button>
+
+          <button class="btn btn-white-outline btn-icon-only" id="btn-timer-next" title="次のステップへ" aria-label="次のステップへ">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="timer-status-bar">
+          <div class="status-item">
+            <span class="status-label">豆の量</span>
+            <span class="status-value"><span id="hud-beans">15.0</span>g</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">湯温</span>
+            <span class="status-value"><span id="hud-temp">92</span>℃</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">比率</span>
+            <span class="status-value">1:<span id="hud-ratio">15.0</span></span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">総湯量</span>
+            <span class="status-value"><span id="hud-water-total">225</span>g</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 注水量の指示 -->
+      <div class="instruction-box" id="instruction-box">
+        <div class="instruction-header">
+          <span>現在の注水量指示</span>
+          <span class="gold-badge" id="instruction-next-preview">次は: 落ちきり待ち</span>
+        </div>
+
+        <div class="flex-row-space">
+          <div class="instruction-pour-info">
+            <span class="instruction-current-pour" id="display-current-pour">0</span>
+            <span class="instruction-target-pour">/ <span id="display-target-pour">225</span> g (累計)</span>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 1.2rem; color: var(--color-text-black-soft);">今回の注水量</div>
+            <strong style="font-size: 1.8rem; color: var(--color-house-green);" id="display-step-pour-delta">+0
+              g</strong>
+          </div>
+        </div>
+
+        <div class="pour-progress-bar">
+          <div class="pour-progress-fill" id="pour-progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- ドリップ進行グラフ -->
+      <div class="card" id="card-graph">
+        <h2 class="card-title">ドリップライン (注水遷移グラフ)</h2>
+        <div class="graph-container">
+          <canvas class="graph-canvas" id="drip-graph-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- 現在のレシピのステップシーケンス一覧 -->
+      <div class="card" id="card-steps-progress">
+        <h2 class="card-title">抽出ステップ一覧</h2>
+        <div class="timer-steps-view" id="timer-steps-list">
+          <!-- JSでステップの進行状況一覧をレンダリング -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 設定モーダル -->
+  <div class="overlay" id="settings-overlay">
+    <div class="modal" id="settings-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">抽出環境設定</h2>
+        <button class="btn btn-outline btn-icon-only" id="btn-close-settings"
+          style="width: 32px; height: 32px;">×</button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="settings-row">
+          <div class="settings-label-group">
+            <span class="settings-label">音声ガイド</span>
+            <span class="settings-desc">ステップ切り替え時に「蒸らしを開始します」等を読み上げます。</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settings-voice-guide" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="settings-row">
+          <div class="settings-label-group">
+            <span class="settings-label">アラート電子音</span>
+            <span class="settings-desc">各ステップ終了前の3秒間カウントビープ音および終了音。</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settings-beep" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="settings-row">
+          <div class="settings-label-group">
+            <span class="settings-label">落ちきり終了時のアラート</span>
+            <span class="settings-desc">すべてのステップが終了した際に終了音を鳴らします。</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settings-alert-end" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="settings-row">
+          <div class="settings-label-group">
+            <span class="settings-label">自動ロック（スリープ）防止</span>
+            <span class="settings-desc">タイマー動作中のブラウザ画面スリープを防止（対応ブラウザのみ）。</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settings-wake-lock" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+      </div>
+
+      <div class="modal-footer" style="display: flex; justify-content: flex-end; margin-top: var(--space-2);">
+        <button class="btn btn-primary" id="btn-save-settings">適用する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- フローティングヘルプボタン -->
+  <button class="btn-floating" id="btn-frap-help" title="抽出のヒント" aria-label="抽出のヒント">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-6h2v6zm0-8h-2V7h2v3z" />
+    </svg>
+  </button>
+
+  <!-- フッター -->
+  <footer class="global-footer">
+    <div class="footer-content">
+      <div class="footer-logo">DripTimer Pro</div>
+      <div class="footer-links">
+        <a href="#" class="footer-link">抽出ガイド</a>
+        <a href="#" class="footer-link">利用規約</a>
+        <a href="#" class="footer-link">プライバシーポリシー</a>
+        <a href="#" class="footer-link">お問合せ</a>
+      </div>
+      <div>&copy; 2026 yumis2003-ops All rights reserved.</div>
+    </div>
+  </footer>
+
+</body>
+
+</html>
